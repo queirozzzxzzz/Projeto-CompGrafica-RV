@@ -2,21 +2,26 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Guarda os itens que o player coletou durante o jogo.
-// Singleton simples — coloque este script em um GameObject persistente
-// (idealmente o mesmo objeto/cena "Bootstrap" do SceneTransitionManager,
-// já que os itens coletados precisam sobreviver às trocas de nível).
+// Guarda os itens que o player coletou, com um limite fixo de slots
+// e um "item selecionado" (controlado pelo scroll do mouse na hotbar).
 public class Inventory : MonoBehaviour
 {
     public static Inventory Instance { get; private set; }
 
-    private readonly List<ItemData> items = new List<ItemData>();
+    [SerializeField] private int maxSlots = 3;
 
-    // Disparado sempre que um item é adicionado ou removido,
-    // para a InventoryUI (ou qualquer outra coisa) se atualizar.
+    private readonly List<ItemData> items = new List<ItemData>();
+    private int selectedIndex = -1;
+
     public event Action OnInventoryChanged;
+    public event Action OnSelectionChanged;
 
     public IReadOnlyList<ItemData> Items => items;
+    public int MaxSlots => maxSlots;
+    public int SelectedIndex => selectedIndex;
+
+    public ItemData SelectedItem =>
+        (selectedIndex >= 0 && selectedIndex < items.Count) ? items[selectedIndex] : null;
 
     private void Awake()
     {
@@ -30,13 +35,24 @@ public class Inventory : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void AddItem(ItemData item)
+    public bool AddItem(ItemData item)
     {
-        if (item == null) return;
+        if (item == null) return false;
+
+        if (items.Count >= maxSlots)
+        {
+            Debug.LogWarning($"[Inventory] Inventário cheio! Não foi possível pegar: {item.displayName}");
+            return false;
+        }
 
         items.Add(item);
+
+        // Se nada estava selecionado ainda, seleciona o item recém-pego.
+        if (selectedIndex < 0) selectedIndex = items.Count - 1;
+
         Debug.Log($"[Inventory] Item adicionado: {item.displayName}");
         OnInventoryChanged?.Invoke();
+        return true;
     }
 
     public bool HasItem(string itemId)
@@ -51,6 +67,23 @@ public class Inventory : MonoBehaviour
 
         Debug.Log($"[Inventory] Item removido: {items[index].displayName}");
         items.RemoveAt(index);
+
+        if (items.Count == 0) selectedIndex = -1;
+        else if (selectedIndex >= items.Count) selectedIndex = items.Count - 1;
+
         OnInventoryChanged?.Invoke();
+        OnSelectionChanged?.Invoke();
+    }
+
+    // Chamado pela hotbar quando o player rola o scroll do mouse.
+    // direction: +1 ou -1.
+    public void ScrollSelection(int direction)
+    {
+        if (items.Count == 0) return;
+
+        if (selectedIndex < 0) selectedIndex = 0;
+        else selectedIndex = (selectedIndex + direction + items.Count) % items.Count;
+
+        OnSelectionChanged?.Invoke();
     }
 }

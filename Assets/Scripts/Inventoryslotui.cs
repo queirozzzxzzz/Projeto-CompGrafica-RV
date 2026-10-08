@@ -1,14 +1,26 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Um slot individual da grade de inventário — só mostra o ícone do item.
+// Um slot fixo da hotbar/painel de inventário. Mostra o ícone do item
+// (ou fica vazio) e pode exibir um destaque quando está selecionado.
 public class InventorySlotUI : MonoBehaviour
 {
     [SerializeField] private Image iconImage;
+    [SerializeField] private GameObject selectedHighlight; // borda/fundo que liga quando selecionado
 
-    public void Setup(ItemData item)
+    [Header("Aparência quando vazio")]
+    [SerializeField] private Color emptyColor = new Color(1f, 1f, 1f, 0.15f);
+    [SerializeField] private Color filledColor = Color.white;
+
+    public void Setup(ItemData item, bool isSelected)
     {
         if (iconImage != null)
-            iconImage.sprite = item.icon;
+        {
+            iconImage.sprite = item != null ? item.icon : null;
+            iconImage.color = item != null ? filledColor : emptyColor;
+        }
+
+        if (selectedHighlight != null)
+            selectedHighlight.SetActive(isSelected);
     }
 }

@@ -1,38 +1,52 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
-// UI simples de inventário: um painel com slots de ícone, que abre/fecha
-// com uma tecla e se atualiza sozinho sempre que o Inventory muda.
+// Painel detalhado do inventário, aberto com Tab. Mostra os mesmos slots
+// fixos da hotbar (reaproveitando InventorySlotUI) e a descrição do item
+// que está selecionado no momento.
+//
+// IMPORTANTE: este script deve morar num objeto que fica SEMPRE ATIVO
+// (ex.: um "InventoryController" vazio) — NUNCA no próprio panelRoot que
+// ele liga/desliga, senão o Update() para de rodar depois do primeiro fechar.
 public class InventoryUI : MonoBehaviour
 {
-    [SerializeField] private GameObject panelRoot; // o painel inteiro, ligado/desligado
-    [SerializeField] private Transform slotsParent; // onde os slots instanciados vão
-    [SerializeField] private InventorySlotUI slotPrefab;
+    [SerializeField] private GameObject panelRoot;
+    [SerializeField] private InventorySlotUI[] slots;
+    [SerializeField] private TextMeshProUGUI nameText;
+    [SerializeField] private TextMeshProUGUI descriptionText;
+
+    // TODO (futuro): área/lista para mostrar todos os arquivos de texto
+    // já lidos (ReadableInteractable) coletados até agora.
+    // TODO (futuro): sistema de combinar itens selecionados.
 
     private bool isOpen;
 
     private void OnEnable()
     {
         if (Inventory.Instance != null)
+        {
             Inventory.Instance.OnInventoryChanged += Refresh;
+            Inventory.Instance.OnSelectionChanged += Refresh;
+        }
     }
 
     private void OnDisable()
     {
         if (Inventory.Instance != null)
+        {
             Inventory.Instance.OnInventoryChanged -= Refresh;
+            Inventory.Instance.OnSelectionChanged -= Refresh;
+        }
     }
 
     private void Start()
     {
         panelRoot.SetActive(false);
-        Refresh();
     }
 
     private void Update()
     {
-        // Tecla temporária para abrir/fechar o inventário — ajuste conforme
-        // a roda de ação ou outro esquema de input que o jogo usar.
         if (Keyboard.current.tabKey.wasPressedThisFrame)
         {
             isOpen = !isOpen;
@@ -44,16 +58,23 @@ public class InventoryUI : MonoBehaviour
 
     private void Refresh()
     {
-        // Limpa os slots antigos.
-        foreach (Transform child in slotsParent)
-            Destroy(child.gameObject);
-
         if (Inventory.Instance == null) return;
 
-        foreach (var item in Inventory.Instance.Items)
+        var items = Inventory.Instance.Items;
+        int selected = Inventory.Instance.SelectedIndex;
+
+        for (int i = 0; i < slots.Length; i++)
         {
-            InventorySlotUI slot = Instantiate(slotPrefab, slotsParent);
-            slot.Setup(item);
+            ItemData item = i < items.Count ? items[i] : null;
+            slots[i].Setup(item, i == selected);
         }
+
+        ItemData selectedItem = Inventory.Instance.SelectedItem;
+
+        if (nameText != null)
+            nameText.text = selectedItem != null ? selectedItem.displayName : "";
+
+        if (descriptionText != null)
+            descriptionText.text = selectedItem != null ? selectedItem.description : "Nenhum item selecionado.";
     }
 }
