@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a5805435e815d742b91d6108528e8a6, type: 3}
+  m_Name: Chave do quarto
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemId: 2
+  displayName: Chave do quarto
+  icon: {fileID: -7846831524874951530, guid: f0291b5dbbc299c479f63f7a8fd46f15, type: 3}
+  previewPrefab: {fileID: 6710746650806818657, guid: 42a1df8b5d2a7b844a377afc8a2f7c26, type: 3}
+  description: hfjwuehfuhudwhkhakjhsdjhahsjhdjashadjsdhgbhdghasgdhghghgahsgdhshfjwuehfuhudwhkhakjhsdjhahsjhdjashadjsdhgbhdghasgdhghghgahsgdhshfjwuehfuhudwhkhakjhsdjhahsjhdjashadjsdhgbhdghasgdhghghgahsgdhshfjwuehfuhudwhkhakjhsdjhahsjhdjashadjsdhgbhdghasgdhghghgahsgdhs

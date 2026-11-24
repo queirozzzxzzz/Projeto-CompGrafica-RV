@@ -1,25 +1,25 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Controla o pulso de sonar do celular usando um efeito de pós-processamento
+// Controla o pulso de sonar do celular usando um efeito de pï¿½s-processamento
 // em tela cheia (SonarEdge.shader, via Full Screen Pass Renderer Feature).
-// Em vez de trocar material objeto por objeto, esse script só envia
-// propriedades globais de shader (origem, raio, quantidade, borrão) que o
-// efeito de tela cheia lê para desenhar arestas + preenchimento cinza.
+// Em vez de trocar material objeto por objeto, esse script sï¿½ envia
+// propriedades globais de shader (origem, raio, quantidade, borrï¿½o) que o
+// efeito de tela cheia lï¿½ para desenhar arestas + preenchimento cinza.
 public class SonarController : MonoBehaviour
 {
-    [Header("Configuração do pulso")]
+    [Header("Configuraï¿½ï¿½o do pulso")]
     [SerializeField] private float pulseRadius = 8f;
     [SerializeField] private float cooldownDuration = 3f;
 
     [Header("Decaimento do pulso")]
-    [Tooltip("Quanto o pulso decai por segundo enquanto o player está parado.")]
+    [Tooltip("Quanto o pulso decai por segundo enquanto o player estï¿½ parado.")]
     [SerializeField] private float idleDecayRate = 0.25f;
-    [Tooltip("Decaimento extra por unidade de velocidade do player (esvai mais rápido andando).")]
+    [Tooltip("Decaimento extra por unidade de velocidade do player (esvai mais rï¿½pido andando).")]
     [SerializeField] private float movementDecayMultiplier = 0.6f;
 
-    [Header("Referências")]
-    [SerializeField] private Transform pulseOrigin; // normalmente a própria câmera do player
+    [Header("Referï¿½ncias")]
+    [SerializeField] private Transform pulseOrigin; // normalmente a prï¿½pria cï¿½mera do player
     [SerializeField] private PlayerController player; // para ler a velocidade atual
 
     private static readonly int SonarOriginID = Shader.PropertyToID("_SonarOrigin");
@@ -30,13 +30,25 @@ public class SonarController : MonoBehaviour
     private bool isOnCooldown;
 
     private Vector3 revealOrigin;
-    private float revealAmount; // 0 = totalmente escondido, 1 = recém revelado
+    private float revealAmount; // 0 = totalmente escondido, 1 = recï¿½m revelado
 
-    // Exposto para o sistema de detecção do invasor consultar
+    // Exposto para o sistema de detecï¿½ï¿½o do invasor consultar
     // (cada pulso conta como "uso do sonar" para a chance cumulativa).
     public int PulseUseCount { get; private set; }
 
     public bool CanPulse => !isOnCooldown;
+
+    // Input travado (inventÃ¡rio, leitura, etc.): o sonar nÃ£o dispara.
+    private bool InputBlocked => player != null && player.InputLocked;
+
+    private void Awake()
+    {
+        if (player == null) player = GetComponentInParent<PlayerController>();
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+
+        if (player == null)
+            Debug.LogWarning("[SonarController] Nenhum PlayerController encontrado; o sonar nÃ£o vai respeitar a trava de input.");
+    }
 
     private void Update()
     {
@@ -47,10 +59,10 @@ public class SonarController : MonoBehaviour
                 isOnCooldown = false;
         }
 
-        // Input temporário: botão esquerdo do mouse dispara o pulso.
-        // Depois isso deve ser chamado pela roda de ação, só quando
-        // o celular estiver "equipado" na mão do player.
-        if (Mouse.current.leftButton.wasPressedThisFrame && CanPulse)
+        // Input temporï¿½rio: botï¿½o esquerdo do mouse dispara o pulso.
+        // Depois isso deve ser chamado pela roda de aï¿½ï¿½o, sï¿½ quando
+        // o celular estiver "equipado" na mï¿½o do player.
+        if (!InputBlocked && Mouse.current.leftButton.wasPressedThisFrame && CanPulse)
         {
             Pulse();
         }
@@ -59,7 +71,7 @@ public class SonarController : MonoBehaviour
         PushShaderGlobals();
     }
 
-    // Chamado quando o player pega/re-equipa o celular — reinicia o cooldown,
+    // Chamado quando o player pega/re-equipa o celular ï¿½ reinicia o cooldown,
     // conforme a regra de design (recarrega ao puxar o celular de novo).
     public void ResetCooldown()
     {
@@ -76,9 +88,10 @@ public class SonarController : MonoBehaviour
         PulseUseCount++;
 
         revealOrigin = pulseOrigin != null ? pulseOrigin.position : transform.position;
-        revealAmount = 1f; // recém revelado — decai a partir daqui
+        revealAmount = 1f; // recï¿½m revelado ï¿½ decai a partir daqui
+        SFX.Sonar(revealOrigin);
 
-        // TODO: aqui é o ponto certo para notificar o sistema de detecção
+        // TODO: aqui ï¿½ o ponto certo para notificar o sistema de detecï¿½ï¿½o
         // do invasor sobre mais um "uso do sonar" (chance cumulativa),
         // ex.: DetectionSystem.Instance.RegisterSonarUse();
     }

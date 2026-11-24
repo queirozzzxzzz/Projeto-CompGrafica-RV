@@ -1,0 +1,125 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Mostra o modelo 3D do item selecionado numa RenderTexture (exibida num RawImage
+// do painel de inventário) e deixa o jogador girá-lo arrastando com o botão
+// esquerdo do mouse sobre a área de preview.
+//
+// Este script fica no objeto raiz do "mini-estúdio" de preview, que deve estar
+// longe do cenário do jogo (ex.: posição 1000,1000,1000), com uma câmera própria
+// (Culling Mask = layer "ItemPreview", Target Texture = a RenderTexture) e uma
+// luz própria — o mundo do jogo é escuro, então o item precisa da sua luz.
+public class ItemPreview3D : MonoBehaviour
+{
+    [SerializeField] private Camera previewCamera;
+    [SerializeField] private Transform pivot;            // onde o modelo é instanciado
+    [SerializeField] private RectTransform previewArea;  // o RawImage no painel (só gira com o mouse sobre ele)
+
+    [Header("Ajustes")]
+    [SerializeField] private float rotationSpeed = 0.4f;
+    [SerializeField] private float targetSize = 0.9f;    // maior dimensão do modelo no preview
+
+    private GameObject currentInstance;
+    private int previewLayer;
+    private bool isActive;
+    private bool dragging;
+
+    private void Awake()
+    {
+        previewLayer = LayerMask.NameToLayer("ItemPreview");
+        if (previewLayer < 0)
+            Debug.LogWarning("[ItemPreview3D] A layer 'ItemPreview' não existe. Crie em Project Settings > Tags and Layers.");
+
+        if (previewCamera != null)
+            previewCamera.enabled = false;
+    }
+
+    // Liga/desliga a câmera de preview (só renderiza com o painel aberto).
+    public void SetActive(bool active)
+    {
+        isActive = active;
+        dragging = false;
+
+        if (previewCamera != null)
+            previewCamera.enabled = active;
+    }
+
+    public void ShowItem(ItemData item)
+    {
+        if (currentInstance != null)
+        {
+            Destroy(currentInstance);
+            currentInstance = null;
+        }
+
+        pivot.rotation = Quaternion.identity;
+
+        if (item == null || item.previewPrefab == null)
+            return;
+
+        currentInstance = Instantiate(item.previewPrefab, pivot);
+        currentInstance.transform.localPosition = Vector3.zero;
+        currentInstance.transform.localRotation = Quaternion.identity;
+
+        if (previewLayer >= 0)
+            SetLayerRecursively(currentInstance, previewLayer);
+
+        FitToView(currentInstance);
+    }
+
+    private void Update()
+    {
+        if (!isActive || pivot == null) return;
+
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return;
+
+        // Só começa a girar se o clique começou em cima da área de preview.
+        if (mouse.leftButton.wasPressedThisFrame && previewArea != null)
+        {
+            dragging = RectTransformUtility.RectangleContainsScreenPoint(
+                previewArea, mouse.position.ReadValue(), null);
+        }
+
+        if (mouse.leftButton.wasReleasedThisFrame)
+            dragging = false;
+
+        if (!dragging) return;
+
+        Vector2 delta = mouse.delta.ReadValue();
+        pivot.Rotate(Vector3.up, -delta.x * rotationSpeed, Space.World);
+        pivot.Rotate(Vector3.right, delta.y * rotationSpeed, Space.World);
+    }
+
+    // Escala o modelo para um tamanho padrão e o centraliza no pivot,
+    // já que modelos de fontes diferentes vêm em escalas bem diferentes.
+    private void FitToView(GameObject instance)
+    {
+        Renderer[] renderers = instance.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return;
+
+        Bounds bounds = GetBounds(renderers);
+        float maxSize = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        if (maxSize <= 0.0001f) return;
+
+        instance.transform.localScale *= targetSize / maxSize;
+
+        bounds = GetBounds(renderers);
+        instance.transform.position += pivot.position - bounds.center;
+    }
+
+    private static Bounds GetBounds(Renderer[] renderers)
+    {
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            bounds.Encapsulate(renderers[i].bounds);
+        return bounds;
+    }
+
+    private static void SetLayerRecursively(GameObject obj, int layer)
+    {
+        obj.layer = layer;
+        foreach (Transform child in obj.transform)
+            SetLayerRecursively(child.gameObject, layer);
+    }
+}

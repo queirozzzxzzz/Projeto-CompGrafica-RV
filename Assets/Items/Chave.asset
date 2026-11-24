@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 1
   displayName: Chave
-  icon: {fileID: 0}
+  icon: {fileID: -7846831524874951530, guid: f0291b5dbbc299c479f63f7a8fd46f15, type: 3}
+  previewPrefab: {fileID: 7789147406520060782, guid: 3e7827504b9241c44bafbea3047d49bc, type: 3}
   description: hfjwuehfuhudwhkhakjhsdjhahsjhdjashadjsdhgbhdghasgdhghghgahsgdhs

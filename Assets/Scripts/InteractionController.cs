@@ -4,26 +4,50 @@ using UnityEngine.InputSystem;
 // Fica na câmera do player. Todo frame, faz um raycast a partir do centro
 // da tela (onde a mira/crosshair fica) para achar objetos interagíveis
 // dentro de alcance, e mostra/atualiza a dica de interação na UI.
+// Quando o input do player está travado (inventário ou leitura abertos),
+// a mira some e nada pode ser interagido.
 public class InteractionController : MonoBehaviour
 {
     [Header("Configuração do raycast")]
     [SerializeField] private float interactionRange = 3f;
     [SerializeField] private LayerMask interactableLayer;
 
-    [Header("Referências de UI")]
-    [SerializeField] private CrosshairUI crosshairUI; // ver script abaixo
+    [Header("Referências")]
+    [SerializeField] private CrosshairUI crosshairUI;
+    [SerializeField] private PlayerController player; // se ficar vazio, procura no objeto pai
 
     private Camera cam;
     private IInteractable currentTarget;
+    private bool wasLocked;
 
     private void Awake()
     {
         cam = GetComponent<Camera>();
         if (cam == null) cam = Camera.main;
+
+        if (player == null)
+            player = GetComponentInParent<PlayerController>();
     }
 
     private void Update()
     {
+        bool locked = player != null && player.InputLocked;
+
+        // Só reage quando o estado de trava muda (esconde ou volta a mostrar a mira).
+        if (locked != wasLocked)
+        {
+            wasLocked = locked;
+            crosshairUI?.SetVisible(!locked);
+
+            if (locked)
+            {
+                currentTarget = null;
+                crosshairUI?.HidePrompt();
+            }
+        }
+
+        if (locked) return;
+
         DetectInteractable();
 
         if (currentTarget != null && Keyboard.current.eKey.wasPressedThisFrame)

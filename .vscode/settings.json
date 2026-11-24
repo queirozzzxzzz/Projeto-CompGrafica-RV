@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "LightningBug.slnx",
+    "dotnet.defaultSolution": "Projeto-CompGrafica-RV.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }

@@ -15,7 +15,10 @@ public class PickupInteractable : MonoBehaviour, IInteractable
             return;
         }
 
-        Inventory.Instance.AddItem(item);
+        // Se o inventário estiver cheio, não pega: o objeto fica na cena e nenhum som toca.
+        if (!Inventory.Instance.AddItem(item)) return;
+
+        SFX.ColetarItem(transform.position);
         gameObject.SetActive(false); // remove o objeto da cena depois de pego
     }
 }

@@ -9,7 +9,11 @@ public class ItemData : ScriptableObject
 {
     public string itemId;       // identificador único, ex.: "chave_porao"
     public string displayName;  // nome mostrado na UI, ex.: "Chave do Porão"
-    public Sprite icon;
+    public Sprite icon;         // ícone 2D usado na hotbar e nos slots
+
+    [Tooltip("Modelo 3D mostrado (e girável) no painel do inventário. Use um prefab com os materiais originais.")]
+    public GameObject previewPrefab;
+
     [TextArea(2, 5)]
     public string description;
 }

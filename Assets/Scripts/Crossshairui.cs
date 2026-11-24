@@ -18,6 +18,16 @@ public class CrosshairUI : MonoBehaviour
         HidePrompt();
     }
 
+    // Esconde/mostra a mira inteira (ex.: enquanto o inventário está aberto).
+    public void SetVisible(bool visible)
+    {
+        if (crosshairImage != null)
+            crosshairImage.enabled = visible;
+
+        if (!visible && promptText != null)
+            promptText.enabled = false;
+    }
+
     public void ShowPrompt(string text)
     {
         if (promptText != null)
