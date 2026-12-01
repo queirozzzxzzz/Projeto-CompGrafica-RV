@@ -1,19 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Mostra o modelo 3D do item selecionado numa RenderTexture (exibida num RawImage
-// do painel de inventário) e deixa o jogador girá-lo arrastando com o botão
-// esquerdo do mouse sobre a área de preview.
+// Mostra um modelo 3D numa RenderTexture (exibida num RawImage) e deixa o
+// jogador girá-lo arrastando com o botão esquerdo do mouse. É usado tanto pelo
+// painel de inventário (ShowItem) quanto pela inspeção de objetos do cenário
+// (ShowPrefab).
 //
 // Este script fica no objeto raiz do "mini-estúdio" de preview, que deve estar
 // longe do cenário do jogo (ex.: posição 1000,1000,1000), com uma câmera própria
 // (Culling Mask = layer "ItemPreview", Target Texture = a RenderTexture) e uma
-// luz própria — o mundo do jogo é escuro, então o item precisa da sua luz.
+// luz própria — o mundo do jogo é escuro, então o modelo precisa da sua luz.
 public class ItemPreview3D : MonoBehaviour
 {
     [SerializeField] private Camera previewCamera;
     [SerializeField] private Transform pivot;            // onde o modelo é instanciado
-    [SerializeField] private RectTransform previewArea;  // o RawImage no painel (só gira com o mouse sobre ele)
+    [SerializeField] private RectTransform previewArea;  // o RawImage do inventário (só gira com o mouse sobre ele)
 
     [Header("Ajustes")]
     [SerializeField] private float rotationSpeed = 0.4f;
@@ -22,6 +23,7 @@ public class ItemPreview3D : MonoBehaviour
     private GameObject currentInstance;
     private int previewLayer;
     private bool isActive;
+    private bool dragAnywhere;
     private bool dragging;
 
     private void Awake()
@@ -35,9 +37,12 @@ public class ItemPreview3D : MonoBehaviour
     }
 
     // Liga/desliga a câmera de preview (só renderiza com o painel aberto).
-    public void SetActive(bool active)
+    // dragAnywhere: se true, o giro funciona em qualquer lugar da tela
+    // (usado na inspeção); se false, só sobre o previewArea (inventário).
+    public void SetActive(bool active, bool dragAnywhere = false)
     {
         isActive = active;
+        this.dragAnywhere = active && dragAnywhere;
         dragging = false;
 
         if (previewCamera != null)
@@ -45,6 +50,11 @@ public class ItemPreview3D : MonoBehaviour
     }
 
     public void ShowItem(ItemData item)
+    {
+        ShowPrefab(item != null ? item.previewPrefab : null);
+    }
+
+    public void ShowPrefab(GameObject prefab)
     {
         if (currentInstance != null)
         {
@@ -54,10 +64,10 @@ public class ItemPreview3D : MonoBehaviour
 
         pivot.rotation = Quaternion.identity;
 
-        if (item == null || item.previewPrefab == null)
+        if (prefab == null)
             return;
 
-        currentInstance = Instantiate(item.previewPrefab, pivot);
+        currentInstance = Instantiate(prefab, pivot);
         currentInstance.transform.localPosition = Vector3.zero;
         currentInstance.transform.localRotation = Quaternion.identity;
 
@@ -74,11 +84,11 @@ public class ItemPreview3D : MonoBehaviour
         Mouse mouse = Mouse.current;
         if (mouse == null) return;
 
-        // Só começa a girar se o clique começou em cima da área de preview.
-        if (mouse.leftButton.wasPressedThisFrame && previewArea != null)
+        if (mouse.leftButton.wasPressedThisFrame)
         {
-            dragging = RectTransformUtility.RectangleContainsScreenPoint(
-                previewArea, mouse.position.ReadValue(), null);
+            dragging = dragAnywhere || previewArea == null ||
+                       RectTransformUtility.RectangleContainsScreenPoint(
+                           previewArea, mouse.position.ReadValue(), null);
         }
 
         if (mouse.leftButton.wasReleasedThisFrame)

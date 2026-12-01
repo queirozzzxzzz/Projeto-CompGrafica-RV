@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 // Fica na câmera do player. Todo frame, faz um raycast a partir do centro
 // da tela (onde a mira/crosshair fica) para achar objetos interagíveis
 // dentro de alcance, e mostra/atualiza a dica de interação na UI.
-// Quando o input do player está travado (inventário ou leitura abertos),
-// a mira some e nada pode ser interagido.
+// Quando o input do player está travado (inventário, leitura ou inspeção
+// abertos), a mira some e nada pode ser interagido.
 public class InteractionController : MonoBehaviour
 {
     [Header("Configuração do raycast")]
@@ -19,6 +19,7 @@ public class InteractionController : MonoBehaviour
     private Camera cam;
     private IInteractable currentTarget;
     private bool wasLocked;
+    private int ignoreInteractFrame = -1;
 
     private void Awake()
     {
@@ -44,13 +45,21 @@ public class InteractionController : MonoBehaviour
                 currentTarget = null;
                 crosshairUI?.HidePrompt();
             }
+            else
+            {
+                // O E que fechou um painel (leitura, inspeção) não deve
+                // contar como uma nova interação no mesmo frame.
+                ignoreInteractFrame = Time.frameCount;
+            }
         }
 
         if (locked) return;
 
         DetectInteractable();
 
-        if (currentTarget != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (currentTarget != null
+            && Keyboard.current.eKey.wasPressedThisFrame
+            && Time.frameCount != ignoreInteractFrame)
         {
             currentTarget.Interact();
         }
