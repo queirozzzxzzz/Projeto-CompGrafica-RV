@@ -13,7 +13,8 @@ public class InspectUI : MonoBehaviour
     public static InspectUI Instance { get; private set; }
 
     [SerializeField] private GameObject panelRoot;
-    [SerializeField] private TextMeshProUGUI titleText; // opcional
+    [SerializeField] private TextMeshProUGUI titleText;        // opcional
+    [SerializeField] private TextMeshProUGUI descriptionText;  // opcional
     [SerializeField] private ItemPreview3D preview3D;
     [SerializeField] private PlayerController player;
 
@@ -38,7 +39,7 @@ public class InspectUI : MonoBehaviour
             Close();
     }
 
-    public void Show(InspectableInteractable source, GameObject prefab, string title)
+    public void Show(InspectableInteractable source, GameObject prefab, string title, string description)
     {
         if (isOpen) return;
 
@@ -48,6 +49,7 @@ public class InspectUI : MonoBehaviour
 
         panelRoot.SetActive(true);
         if (titleText != null) titleText.text = title;
+        if (descriptionText != null) descriptionText.text = description;
 
         if (player != null) player.InputLocked = true;
 

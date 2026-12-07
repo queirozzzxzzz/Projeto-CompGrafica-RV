@@ -46,7 +46,7 @@ public class Inventory : MonoBehaviour
         }
 
         items.Add(item);
-
+        GameFlags.Set(item.flagOnPickup);
         // Se nada estava selecionado ainda, seleciona o item recém-pego.
         if (selectedIndex < 0) selectedIndex = items.Count - 1;
 

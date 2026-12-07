@@ -7,6 +7,10 @@ public class InspectableInteractable : MonoBehaviour, IInteractable
 {
     [SerializeField] private string displayName = "Objeto";
 
+    [Tooltip("Texto mostrado no painel enquanto o objeto é inspecionado.")]
+    [TextArea(2, 6)]
+    [SerializeField] private string description;
+
     [Tooltip("Modelo 3D mostrado no visualizador. Use um prefab só visual (sem scripts) e com os materiais originais.")]
     [SerializeField] private GameObject inspectPrefab;
 
@@ -33,7 +37,7 @@ public class InspectableInteractable : MonoBehaviour, IInteractable
             return;
         }
 
-        InspectUI.Instance.Show(this, inspectPrefab, displayName);
+        InspectUI.Instance.Show(this, inspectPrefab, displayName, description);
     }
 
     // Esconde/mostra o objeto original enquanto a cópia está sendo inspecionada.

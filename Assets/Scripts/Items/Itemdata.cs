@@ -14,6 +14,9 @@ public class ItemData : ScriptableObject
     [Tooltip("Modelo 3D mostrado (e girável) no painel do inventário. Use um prefab com os materiais originais.")]
     public GameObject previewPrefab;
 
+    [Tooltip("Opcional: flag ligada (GameFlags) assim que este item entra no inventário. Deixe vazio se o item não ativa nenhuma flag.")]
+    public string flagOnPickup;
+
     [TextArea(2, 5)]
     public string description;
 }
