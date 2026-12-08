@@ -89,7 +89,8 @@ public class SonarController : MonoBehaviour
 
         revealOrigin = pulseOrigin != null ? pulseOrigin.position : transform.position;
         revealAmount = 1f; // rec�m revelado � decai a partir daqui
-        SFX.Sonar(revealOrigin);
+        // SFX.Sonar(revealOrigin);
+        RunStats.AddSonarPulse();
 
         // TODO: aqui � o ponto certo para notificar o sistema de detec��o
         // do invasor sobre mais um "uso do sonar" (chance cumulativa),

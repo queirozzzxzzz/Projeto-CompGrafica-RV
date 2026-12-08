@@ -15,6 +15,6 @@ MonoBehaviour:
   itemId: 3
   displayName: "F\xFAzivel"
   icon: {fileID: -4773232231629963533, guid: 176aee3162fbba740ac64236e3a446bd, type: 3}
-  previewPrefab: {fileID: 6372579985499723349, guid: 128f12b6979f5cf468581fa042c55bcc, type: 3}
-  flagOnPickup: "F\xFAzivel"
-  description: gfaahjdvsfhvcbhjadbvchabdshcbhjdasvchvasfdgvfyghjasghjfgdhjavbhvbachjvdahvhvhvhjvshjvhvgfaahjdvsfhvcbhjadbvchabdshcbhjdasvchvasfdgvfyghjasghjfgdhjavbhvbachjvdahvhvhvhjvshjvhvgfaahjdvsfhvcbhjadbvchabdshcbhjdasvchvasfdgvfyghjasghjfgdhjavbhvbachjvdahvhvhvhjvshjvhvgfaahjdvsfhvcbhjadbvchabdshcbhjdasvchvasfdgvfyghjasghjfgdhjavbhvbachjvdahvhvhvhjvshjvhv
+  previewPrefab: {fileID: 919132149155446097, guid: ff3e049cceea63643a99ffef3d72035c, type: 3}
+  flagOnPickup: fusivel_ok
+  description: Eu posso usar isso para arrumar o gerador da casa
