@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Projeto-CompGrafica-RV.slnx",
+    "dotnet.defaultSolution": "Projeto-CompGrafica-RV2.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
